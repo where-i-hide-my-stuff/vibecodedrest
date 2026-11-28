@@ -1,0 +1,13 @@
+# Enjoy Time (إنجوي تايم)
+
+> Family restaurant in Lebanon serving Lebanese food and traditional Arabic sweets: cold and hot mezze, charcoal grills, manakish, knafeh, baklava, maamoul and atayef. Orders and table bookings by WhatsApp.
+
+- Phone / WhatsApp: +961 70 769 793
+- Email: abedsaeed17@gmail.com
+- Languages: Arabic and English
+
+## Pages
+- [Menu & drinks](https://where-i-hide-my-stuff.github.io/vibecodedrest/menu): mezze, grills, manakish, mains, Arabic sweets, drinks. Vegetarian, spicy and nut labels.
+- [Catering & sweets trays](https://where-i-hide-my-stuff.github.io/vibecodedrest/catering): sweets by the kilo and party trays, requested on WhatsApp.
+- [About](https://where-i-hide-my-stuff.github.io/vibecodedrest/about): the restaurant and frequently asked questions.
+- [Contact](https://where-i-hide-my-stuff.github.io/vibecodedrest/contact): phone, email, WhatsApp and table booking.
