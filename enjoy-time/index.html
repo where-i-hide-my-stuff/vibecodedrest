@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enjoy Time Restaurant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Enjoy Time — Lebanese and Arabic kitchen with traditional Arabic sweets. Mezze, grills, manakish, knafeh and baklava. Order on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+/* Layout: sticky header, hash-routed views (home / menu / about / contact), one floating style switcher and an order tray. Four complete looks swap through tokens. */
+:root{
+  --bg:#12161f; --surface:#1a2030; --fg:#efe6d2; --muted:#a9a08c; --accent:#d4a24c; --accent-fg:#12161f; --line:#2c3446; --accent2:#d4a24c;
+  --disp-lat:"Marcellus",Georgia,serif; --disp-ar:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;
+  --body-lat:"Instrument Sans",system-ui,sans-serif; --body-ar:"IBM Plex Sans Arabic",system-ui,sans-serif;
+  --disp-weight:400; --radius:3px; --pat-op:.16; --hero-size:clamp(2.6rem,7vw,5.2rem);
+  color-scheme:dark;
+}
+:root[data-look="pistachio"]{
+  --bg:#f2f5ea; --surface:#ffffff; --fg:#1d2a1b; --muted:#5d6b58; --accent:#3d7a37; --accent-fg:#ffffff; --line:#d9e2cc; --accent2:#c24a68;
+  --disp-lat:"Bricolage Grotesque",system-ui,sans-serif; --disp-ar:"Lalezar","IBM Plex Sans Arabic",sans-serif;
+  --disp-weight:800; --radius:18px; --pat-op:.12; color-scheme:light;
+}
+:root[data-look="sumac"]{
+  --bg:#ffffff; --surface:#f6f4f2; --fg:#151313; --muted:#6a6461; --accent:#a3242f; --accent-fg:#ffffff; --line:#e4dfdb; --accent2:#a3242f;
+  --disp-lat:"Space Grotesk",system-ui,sans-serif; --disp-ar:"IBM Plex Sans Arabic",system-ui,sans-serif;
+  --disp-weight:700; --radius:0px; --pat-op:.08; color-scheme:light;
+}
+:root[data-look="cedar"]{
+  --bg:#0f2a22; --surface:#15362c; --fg:#eaf1ea; --muted:#9fb5a8; --accent:#e7c873; --accent-fg:#0f2a22; --line:#24493d; --accent2:#e7c873;
+  --disp-lat:"Amiri",Georgia,serif; --disp-ar:"Amiri",serif;
+  --disp-weight:700; --radius:10px; --pat-op:.14; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--body-lat);font-size:16px;line-height:1.6;transition:background-color .35s ease,color .35s ease}
+html[lang="ar"] body{font-family:var(--body-ar)}
+.disp{font-family:var(--disp-lat);font-weight:var(--disp-weight);line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
+html[lang="ar"] .disp{font-family:var(--disp-ar);letter-spacing:0;line-height:1.3}
+.wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+html[lang="ar"] .eyebrow{letter-spacing:0;font-size:.9rem}
+.muted{color:var(--muted)}
+.demo-tag{display:inline-block;font-size:.72rem;padding:.15rem .55rem;border:1px dashed var(--muted);border-radius:99px;color:var(--muted);letter-spacing:.04em}
+
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:1rem;min-height:64px}
+.brand{display:flex;align-items:baseline;gap:.5rem;text-decoration:none;margin-inline-end:auto}
+.brand b{font-family:var(--disp-lat);font-weight:var(--disp-weight);font-size:1.35rem}
+html[lang="ar"] .brand b{font-family:var(--disp-ar)}
+.brand small{color:var(--muted);font-size:.8rem}
+nav.main{display:flex;gap:.25rem}
+nav.main a{text-decoration:none;padding:.45rem .75rem;border-radius:var(--radius);color:var(--muted);font-weight:500}
+nav.main a[aria-current="page"]{color:var(--fg);background:var(--surface)}
+nav.main a:hover{color:var(--fg)}
+.lang{border:1px solid var(--line);background:transparent;border-radius:var(--radius);padding:.4rem .7rem;cursor:pointer;font-weight:600}
+.menu-btn{display:none;border:1px solid var(--line);background:transparent;border-radius:var(--radius);padding:.4rem .6rem;cursor:pointer}
+@media (max-width:760px){
+  nav.main{position:absolute;inset-inline:0;top:100%;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:.5rem max(16px,env(safe-area-inset-right,0px)) 1rem max(16px,env(safe-area-inset-left,0px))}
+  nav.main:not(.open){display:none}
+  nav.main a{padding:.8rem .75rem}
+  .menu-btn{display:inline-block}
+  .brand small{display:none}
+}
+
+/* pattern (8-point star lattice) */
+.pat{position:absolute;inset:0;background:var(--accent);opacity:var(--pat-op);pointer-events:none;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M28 6l6 16 16 6-16 6-6 16-6-16-16-6 16-6z'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3Crect x='17' y='17' width='22' height='22'/%3E%3C/g%3E%3C/svg%3E") repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M28 6l6 16 16 6-16 6-6 16-6-16-16-6 16-6z'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3Crect x='17' y='17' width='22' height='22'/%3E%3C/g%3E%3C/svg%3E") repeat}
+
+/* views */
+main{min-height:60vh}
+.view{display:none}
+.view.on{display:block;animation:fadein .4s ease both}
+@keyframes fadein{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
+section{padding-block:clamp(2.5rem,7vw,5rem)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:center;padding-block:clamp(3rem,8vw,6rem)}
+.hero h1{font-size:var(--hero-size);margin:.6rem 0 1rem}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{font-size:1.15rem;max-width:34ch;color:var(--muted);margin:0 0 1.75rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.25rem;border-radius:var(--radius);border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);font-weight:600;text-decoration:none;cursor:pointer;transition:transform .15s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.hero-plate{position:relative;aspect-ratio:4/5;max-width:100%;border-radius:var(--radius);overflow:hidden;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;text-align:center}
+.hero-plate .big-ar{font-family:"Amiri",serif;font-size:clamp(4rem,11vw,7.5rem);line-height:1;color:var(--accent);position:relative}
+.hero-plate .cap{position:absolute;inset-inline:1rem;bottom:1rem;font-size:.8rem;color:var(--muted)}
+
+/* home strips */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.trio article{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem;min-width:0}
+.trio h3{margin:.25rem 0 .5rem;font-size:1.35rem}
+.trio p{margin:0;color:var(--muted)}
+.sec-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1.75rem}
+.sec-head h2{font-size:clamp(1.9rem,4.2vw,3rem);margin:.3rem 0 0}
+.sweets{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+.hours dl{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1.5rem;margin:0}
+.hours dt{color:var(--muted)}
+.hours dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* dish card */
+.dish{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.dish .ph{position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--surface) 70%,var(--bg))}
+.dish .ph span{position:relative;font-family:"Amiri",serif;font-size:2rem;color:var(--accent);padding:0 1rem;text-align:center;line-height:1.2}
+.dish .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dish .body{padding:1rem 1.1rem 1.1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.dish h3{margin:0;font-size:1.1rem;line-height:1.3}
+.dish .alt{font-size:.85rem;color:var(--muted)}
+.dish p{margin:0;color:var(--muted);font-size:.93rem}
+.dish .foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:auto;padding-top:.6rem}
+.price{font-weight:700;font-variant-numeric:tabular-nums}
+.add{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:var(--radius);padding:.35rem .8rem;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s,transform .12s}
+.add:hover{background:var(--accent);color:var(--accent-fg)}
+.add:active{transform:scale(.95)}
+.add.added{background:var(--accent);color:var(--accent-fg)}
+
+/* menu page */
+.tabs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.5rem;margin-bottom:1.5rem;scrollbar-width:thin}
+.tabs button{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:.45rem 1rem;cursor:pointer;color:var(--muted);font-weight:500}
+.tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.cat{margin-bottom:3rem;scroll-margin-top:90px}
+.cat h2{font-size:clamp(1.6rem,3.4vw,2.3rem);margin:0 0 .25rem}
+.cat > p{margin:0 0 1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.drinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 2rem}
+.drink{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.75rem;padding:.85rem 0;border-bottom:1px solid var(--line);min-width:0}
+.drink b{display:block;font-weight:600}
+.drink small{color:var(--muted)}
+
+/* about */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,5vw,4rem);align-items:start}
+.about-grid p{max-width:60ch}
+.values{display:grid;gap:1rem;margin-top:1.5rem}
+.values div{border-inline-start:2px solid var(--accent);padding-inline-start:1rem}
+.values b{display:block}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(1.5rem,5vw,3.5rem);align-items:start}
+.cards{display:grid;gap:1rem}
+.cbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.25rem;min-width:0}
+.cbox .lbl{font-size:.8rem;color:var(--muted)}
+.cbox .val{font-size:1.15rem;font-weight:600;user-select:all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cbox .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.small-btn{border:1px solid var(--line);background:transparent;border-radius:var(--radius);padding:.35rem .75rem;cursor:pointer;font-size:.88rem;text-decoration:none;font-weight:500}
+form.res{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1.1rem,3vw,1.75rem);display:grid;gap:1rem}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.field{display:grid;gap:.35rem;min-width:0}
+.field label{font-size:.88rem;font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:.7rem .8rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.field textarea{min-height:90px;resize:vertical}
+.field .err{font-size:.82rem;color:var(--accent2);min-height:1em}
+.field.bad input,.field.bad select{border-color:var(--accent2)}
+.note{font-size:.85rem;color:var(--muted);margin:0}
+.result{display:grid;gap:.75rem;padding:1rem;border:1px dashed var(--accent);border-radius:var(--radius)}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding-block:2.5rem;margin-top:2rem;font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
+
+/* style switcher */
+.switcher{position:fixed;inset-inline-end:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40}
+.sw-btn{display:flex;align-items:center;gap:.5rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:.6rem 1rem;cursor:pointer;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.sw-dot{width:14px;height:14px;border-radius:50%;background:conic-gradient(#d4a24c 0 25%,#3d7a37 0 50%,#a3242f 0 75%,#e7c873 0)}
+.sw-panel{position:absolute;inset-inline-end:0;bottom:calc(100% + .6rem);width:min(300px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.75rem;box-shadow:0 12px 40px rgba(0,0,0,.25);display:grid;gap:.4rem;transform-origin:bottom right;animation:pop .18s ease-out}
+html[dir="rtl"] .sw-panel{transform-origin:bottom left}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.sw-panel h4{margin:.2rem .4rem .4rem;font-size:.85rem;color:var(--muted);font-weight:500}
+.look{display:grid;grid-template-columns:auto 1fr;gap:.75rem;align-items:center;text-align:start;border:1px solid transparent;background:transparent;border-radius:10px;padding:.55rem .6rem;cursor:pointer;color:var(--fg)}
+.look:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.look[aria-checked="true"]{border-color:var(--accent)}
+.look .sw{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-family:"Amiri",serif;font-size:1.2rem;border:1px solid rgba(128,128,128,.3)}
+.look b{display:block;font-size:.95rem}
+.look small{color:var(--muted);font-size:.8rem}
+
+/* order tray */
+.tray-bar{position:fixed;inset-inline-start:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:39}
+.tray{position:fixed;inset-block:0;inset-inline-end:0;width:min(420px,100vw);background:var(--bg);border-inline-start:1px solid var(--line);z-index:60;display:flex;flex-direction:column;padding:calc(1rem + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(1rem + env(safe-area-inset-bottom,0px)) 1.25rem;box-shadow:-20px 0 60px rgba(0,0,0,.3);animation:slide .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(100%)}to{transform:none}}
+html[dir="rtl"] .tray{animation-name:slidertl}
+@keyframes slidertl{from{transform:translateX(-100%)}to{transform:none}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
+.tray header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.tray h3{margin:0;font-size:1.4rem}
+.lines{flex:1;overflow:auto;display:grid;align-content:start;gap:.25rem}
+.line{display:grid;grid-template-columns:1fr auto auto;gap:.75rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:.35rem}
+.qty button{width:30px;height:30px;border-radius:var(--radius);border:1px solid var(--line);background:transparent;cursor:pointer}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;padding-block:1rem;font-variant-numeric:tabular-nums}
+.tray .field{margin-bottom:.75rem}
+
+@media (max-width:860px){
+  .hero .wrap,.about-grid,.contact-grid,.hours{grid-template-columns:1fr}
+  .hero-plate{aspect-ratio:16/10}
+  .trio{grid-template-columns:1fr}
+  .sweets{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:520px){ .fields{grid-template-columns:1fr} .sweets{grid-template-columns:1fr 1fr} .dish .ph span{font-size:1.5rem} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home"><b data-i18n="brand">Enjoy Time</b><small data-i18n="brandSub">Lebanese kitchen · Arabic sweets</small></a>
+    <nav class="main" id="nav" aria-label="Main">
+      <a href="#home" data-i18n="navHome">Home</a>
+      <a href="#menu" data-i18n="navMenu">Menu & Drinks</a>
+      <a href="#about" data-i18n="navAbout">About</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
+    </nav>
+    <button class="lang" id="langBtn" type="button" aria-label="Switch language">عربي</button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">☰</button>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <div class="view" id="v-home" data-view="home">
+    <div class="hero">
+      <div class="pat" aria-hidden="true"></div>
+      <div class="wrap">
+        <div>
+          <div class="eyebrow" data-i18n="heroEyebrow">Lebanese kitchen · Traditional sweets</div>
+          <h1 class="disp" data-i18n-html="heroTitle">Mezze, charcoal grills and <em>warm knafeh</em>, made the long way.</h1>
+          <p class="lead" data-i18n="heroLead">Sit down for a long lunch with family, or order a tray of sweets for the house. Everything is made in our kitchen every morning.</p>
+          <div class="cta-row">
+            <a class="btn" href="#menu" data-i18n="ctaMenu">See the menu</a>
+            <a class="btn ghost" href="#contact" data-i18n="ctaBook">Book a table</a>
+          </div>
+        </div>
+        <div class="hero-plate" aria-hidden="true">
+          <div class="pat"></div>
+          <div class="big-ar">كنافة</div>
+          <div class="cap" data-i18n="photoSlot">Your hero photo goes here</div>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <div class="trio">
+          <article><div class="eyebrow" data-i18n="t1e">From the grill</div><h3 class="disp" data-i18n="t1h">Charcoal every day</h3><p data-i18n="t1p">Shish taouk, kafta and lamb skewers, cooked over real charcoal and served with garlic toum.</p></article>
+          <article><div class="eyebrow" data-i18n="t2e">To share</div><h3 class="disp" data-i18n="t2h">A table full of mezze</h3><p data-i18n="t2p">Hummus, moutabal, tabbouleh and warm bread. Order a few plates and pass them around.</p></article>
+          <article><div class="eyebrow" data-i18n="t3e">For after</div><h3 class="disp" data-i18n="t3h">Sweets made in-house</h3><p data-i18n="t3p">Knafeh with akkawi cheese, baklava, maamoul and atayef with ashta cream.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><div class="eyebrow" data-i18n="swE">Arabic sweets</div><h2 class="disp" data-i18n="swH">From the sweets counter</h2></div>
+          <a class="btn ghost" href="#menu" data-jump="sweets" data-i18n="swAll">All sweets</a>
+        </div>
+        <div class="sweets" id="homeSweets"></div>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="wrap hours">
+        <div>
+          <div class="eyebrow" data-i18n="hE">Visit us</div>
+          <h2 class="disp" style="font-size:clamp(1.9rem,4.2vw,3rem);margin:.3rem 0 1rem" data-i18n="hH">Open every day</h2>
+          <p class="muted" data-i18n="hP">Call or message us on WhatsApp to book a table or order sweets for an occasion.</p>
+          <div class="cta-row"><a class="btn" href="https://wa.me/96170769793" target="_blank" rel="noopener" data-i18n="waBtn">Message on WhatsApp</a></div>
+        </div>
+        <div class="cbox">
+          <dl>
+            <dt data-i18n="d1">Mon – Thu</dt><dd>12:00 – 23:00</dd>
+            <dt data-i18n="d2">Fri – Sun</dt><dd>12:00 – 00:30</dd>
+            <dt data-i18n="d3">Phone</dt><dd dir="ltr" style="text-align:start">+961 70 769 793</dd>
+          </dl>
+          <p style="margin:.9rem 0 0"><span class="demo-tag" data-i18n="demoHours">Example hours — confirm before publishing</span></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MENU -->
+  <div class="view" id="v-menu" data-view="menu">
+    <section>
+      <div class="wrap">
+        <div class="sec-head">
+          <div><div class="eyebrow" data-i18n="mE">Menu & drinks</div><h2 class="disp" data-i18n="mH">What we're cooking</h2></div>
+          <span class="demo-tag" data-i18n="demoMenu">Demo menu — dishes and prices are examples</span>
+        </div>
+        <div class="tabs" id="tabs" role="toolbar" aria-label="Menu sections"></div>
+        <div id="menuBody"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="view" id="v-about" data-view="about">
+    <section>
+      <div class="wrap about-grid">
+        <div>
+          <div class="eyebrow" data-i18n="aE">About us</div>
+          <h2 class="disp" style="font-size:clamp(2rem,5vw,3.4rem);margin:.4rem 0 1.25rem" data-i18n="aH">Good food takes time. So does a good meal.</h2>
+          <p data-i18n="aP1">Enjoy Time is a family restaurant serving the food we grew up with: mezze to share, meat from the charcoal grill, manakish from the oven and traditional Arabic sweets made by hand.</p>
+          <p data-i18n="aP2">We make our hummus, our dough and our syrup in the kitchen, and we would rather you stay for an extra coffee than rush out.</p>
+          <p><span class="demo-tag" data-i18n="demoAbout">Placeholder story — replace with your own</span></p>
+        </div>
+        <div>
+          <div class="hero-plate" style="aspect-ratio:1/1" aria-hidden="true"><div class="pat"></div><div class="big-ar">سفرة</div><div class="cap" data-i18n="photoSlot2">Photo of your dining room</div></div>
+          <div class="values">
+            <div><b data-i18n="v1h">Made in-house</b><span class="muted" data-i18n="v1p">Dough, dips, pickles and sweets are made in our kitchen.</span></div>
+            <div><b data-i18n="v2h">Real charcoal</b><span class="muted" data-i18n="v2p">Grills are cooked over charcoal, not gas.</span></div>
+            <div><b data-i18n="v3h">Made for sharing</b><span class="muted" data-i18n="v3p">Plates sized for the middle of the table.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="view" id="v-contact" data-view="contact">
+    <section>
+      <div class="wrap">
+        <div class="eyebrow" data-i18n="cE">Contact</div>
+        <h2 class="disp" style="font-size:clamp(2rem,5vw,3.4rem);margin:.4rem 0 2rem" data-i18n="cH">Book a table or ask us anything</h2>
+        <div class="contact-grid">
+          <div class="cards">
+            <div class="cbox">
+              <div class="lbl" data-i18n="cWa">WhatsApp & phone</div>
+              <div class="val" dir="ltr" style="text-align:start" id="phoneVal">+961 70 769 793</div>
+              <div class="row">
+                <a class="small-btn" href="https://wa.me/96170769793" target="_blank" rel="noopener" data-i18n="cWaBtn">Open WhatsApp</a>
+                <a class="small-btn" href="tel:+96170769793" data-i18n="cCall">Call</a>
+                <button class="small-btn" type="button" data-copy="+96170769793" data-i18n="copy">Copy</button>
+              </div>
+            </div>
+            <div class="cbox">
+              <div class="lbl" data-i18n="cMail">Email</div>
+              <div class="val" id="mailVal">abedsaeed17@gmail.com</div>
+              <div class="row">
+                <a class="small-btn" href="mailto:abedsaeed17@gmail.com" data-i18n="cMailBtn">Write an email</a>
+                <button class="small-btn" type="button" data-copy="abedsaeed17@gmail.com" data-i18n="copy">Copy</button>
+              </div>
+            </div>
+            <div class="cbox">
+              <div class="lbl" data-i18n="cAddr">Address</div>
+              <div class="val" data-i18n="cAddrVal">Lebanon</div>
+              <p class="note" style="margin-top:.4rem"><span class="demo-tag" data-i18n="demoAddr">Add your street address and map link</span></p>
+            </div>
+          </div>
+
+          <form class="res" id="resForm" novalidate>
+            <div><h3 class="disp" style="margin:0;font-size:1.5rem" data-i18n="fH">Reserve a table</h3><p class="note" data-i18n="fNote">We'll prepare a WhatsApp message with your booking. It is sent only when you press send in WhatsApp, and we'll reply to confirm.</p></div>
+            <div class="fields">
+              <div class="field"><label for="f-name" data-i18n="fName">Your name</label><input id="f-name" name="name" autocomplete="name"><span class="err" aria-live="polite"></span></div>
+              <div class="field"><label for="f-phone" data-i18n="fPhone">Phone number</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr"><span class="err" aria-live="polite"></span></div>
+              <div class="field"><label for="f-date" data-i18n="fDate">Date</label><input id="f-date" name="date" type="date"><span class="err" aria-live="polite"></span></div>
+              <div class="field"><label for="f-time" data-i18n="fTime">Time</label><input id="f-time" name="time" type="time" value="20:00"><span class="err" aria-live="polite"></span></div>
+              <div class="field"><label for="f-guests" data-i18n="fGuests">Guests</label><select id="f-guests" name="guests"></select><span class="err"></span></div>
+              <div class="field"><label for="f-occ" data-i18n="fOcc">Occasion (optional)</label><input id="f-occ" name="occ"><span class="err"></span></div>
+            </div>
+            <div class="field"><label for="f-notes" data-i18n="fNotes">Notes (optional)</label><textarea id="f-notes" name="notes"></textarea></div>
+            <button class="btn" type="submit" data-i18n="fSubmit">Prepare WhatsApp booking</button>
+            <div class="result" id="resResult" hidden>
+              <p style="margin:0" data-i18n="fReady">Your booking message is ready. Open WhatsApp and press send.</p>
+              <div class="cta-row"><a class="btn" id="resLink" target="_blank" rel="noopener" href="#" data-i18n="cWaBtn">Open WhatsApp</a></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b data-i18n="brand">Enjoy Time</b> · <span class="muted" data-i18n="brandSub">Lebanese kitchen · Arabic sweets</span></div>
+    <div class="muted" dir="ltr">+961 70 769 793 · abedsaeed17@gmail.com</div>
+  </div>
+</footer>
+
+<div class="tray-bar" id="trayBar" hidden><button class="btn" type="button" id="trayOpen"></button></div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="tray" id="tray" hidden aria-labelledby="trayTitle" role="dialog" aria-modal="true">
+  <header><h3 class="disp" id="trayTitle" data-i18n="trayH">Your order</h3><button class="small-btn" type="button" id="trayClose" data-i18n="close">Close</button></header>
+  <div class="lines" id="lines"></div>
+  <div class="total"><span data-i18n="total">Total</span><span id="totalVal"></span></div>
+  <div class="field"><label for="o-name" data-i18n="fName">Your name</label><input id="o-name" autocomplete="name"></div>
+  <div class="field"><label for="o-type" data-i18n="oType">Pickup or delivery</label><select id="o-type"></select></div>
+  <div class="field"><label for="o-notes" data-i18n="oNotes">Address or notes</label><input id="o-notes"></div>
+  <a class="btn" id="orderLink" href="#" target="_blank" rel="noopener" style="justify-content:center" data-i18n="oSend">Send order on WhatsApp</a>
+  <p class="note" style="margin-top:.6rem" data-i18n="oNote">This opens WhatsApp with your order written out. Nothing is sent until you press send there.</p>
+</aside>
+
+<div class="switcher">
+  <div class="sw-panel" id="swPanel" hidden role="radiogroup" aria-labelledby="swTitle">
+    <h4 id="swTitle" data-i18n="swTitle">Choose a style</h4>
+  </div>
+  <button class="sw-btn" id="swBtn" type="button" aria-expanded="false" aria-controls="swPanel"><span class="sw-dot" aria-hidden="true"></span><span data-i18n="swBtn">Style</span></button>
+</div>
+
+<script>
+(function(){
+const PHONE="96170769793";
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+const LOOKS=[
+  {id:"layali",en:"Layali",ar:"ليالي",den:"Night blue and brass, calm and classic",dar:"أزرق ليلي ونحاسي، هادئ وكلاسيكي",bg:"#12161f",fg:"#d4a24c"},
+  {id:"pistachio",en:"Pistachio & Rose",ar:"فستق وورد",den:"Bright and friendly, for families",dar:"مشرق وودود، للعائلات",bg:"#f2f5ea",fg:"#3d7a37"},
+  {id:"sumac",en:"Sumac",ar:"سمّاق",den:"Clean and modern, white and red",dar:"عصري وبسيط، أبيض وأحمر",bg:"#ffffff",fg:"#a3242f"},
+  {id:"cedar",en:"Cedar",ar:"أرز",den:"Deep green and gold, Lebanese",dar:"أخضر غامق وذهبي، لبناني",bg:"#0f2a22",fg:"#e7c873"}
+];
+
+const T={
+en:{brand:"Enjoy Time",brandSub:"Lebanese kitchen · Arabic sweets",navHome:"Home",navMenu:"Menu & Drinks",navAbout:"About",navContact:"Contact",
+heroEyebrow:"Lebanese kitchen · Traditional sweets",heroTitle:"Mezze, charcoal grills and <em>warm knafeh</em>, made the long way.",heroLead:"Sit down for a long lunch with family, or order a tray of sweets for the house. Everything is made in our kitchen every morning.",ctaMenu:"See the menu",ctaBook:"Book a table",photoSlot:"Your hero photo goes here",photoSlot2:"Photo of your dining room",
+t1e:"From the grill",t1h:"Charcoal every day",t1p:"Shish taouk, kafta and lamb skewers, cooked over real charcoal and served with garlic toum.",t2e:"To share",t2h:"A table full of mezze",t2p:"Hummus, moutabal, tabbouleh and warm bread. Order a few plates and pass them around.",t3e:"For after",t3h:"Sweets made in-house",t3p:"Knafeh with akkawi cheese, baklava, maamoul and atayef with ashta cream.",
+swE:"Arabic sweets",swH:"From the sweets counter",swAll:"All sweets",hE:"Visit us",hH:"Open every day",hP:"Call or message us on WhatsApp to book a table or order sweets for an occasion.",waBtn:"Message on WhatsApp",d1:"Mon – Thu",d2:"Fri – Sun",d3:"Phone",demoHours:"Example hours — confirm before publishing",
+mE:"Menu & drinks",mH:"What we're cooking",demoMenu:"Demo menu — dishes and prices are examples",
+aE:"About us",aH:"Good food takes time. So does a good meal.",aP1:"Enjoy Time is a family restaurant serving the food we grew up with: mezze to share, meat from the charcoal grill, manakish from the oven and traditional Arabic sweets made by hand.",aP2:"We make our hummus, our dough and our syrup in the kitchen, and we would rather you stay for an extra coffee than rush out.",demoAbout:"Placeholder story — replace with your own",v1h:"Made in-house",v1p:"Dough, dips, pickles and sweets are made in our kitchen.",v2h:"Real charcoal",v2p:"Grills are cooked over charcoal, not gas.",v3h:"Made for sharing",v3p:"Plates sized for the middle of the table.",
+cE:"Contact",cH:"Book a table or ask us anything",cWa:"WhatsApp & phone",cWaBtn:"Open WhatsApp",cCall:"Call",copy:"Copy",copied:"Copied",cMail:"Email",cMailBtn:"Write an email",cAddr:"Address",cAddrVal:"Lebanon",demoAddr:"Add your street address and map link",
+fH:"Reserve a table",fNote:"We'll prepare a WhatsApp message with your booking. It is sent only when you press send in WhatsApp, and we'll reply to confirm.",fName:"Your name",fPhone:"Phone number",fDate:"Date",fTime:"Time",fGuests:"Guests",fOcc:"Occasion (optional)",fNotes:"Notes (optional)",fSubmit:"Prepare WhatsApp booking",fReady:"Your booking message is ready. Open WhatsApp and press send.",
+eName:"Add your name so we know who's coming.",ePhone:"Add a phone number so we can confirm.",eDate:"Pick a date from today onwards.",eTime:"Pick a time.",
+trayH:"Your order",close:"Close",total:"Total",oType:"Pickup or delivery",pickup:"Pickup",delivery:"Delivery",oNotes:"Address or notes",oSend:"Send order on WhatsApp",oNote:"This opens WhatsApp with your order written out. Nothing is sent until you press send there.",trayBtn:n=>`View order · ${n} item${n>1?"s":""}`,add:"Add",added:"Added",
+swTitle:"Choose a style",swBtn:"Style",guests:n=>n+(n>1?" guests":" guest"),
+msgOrder:"Hello Enjoy Time, I'd like to order:",msgName:"Name",msgType:"Pickup/Delivery",msgNotes:"Notes",msgTotal:"Total",msgRes:"Hello Enjoy Time, I'd like to book a table.",msgDate:"Date",msgTime:"Time",msgGuests:"Guests",msgPhone:"Phone",msgOcc:"Occasion"},
+ar:{brand:"إنجوي تايم",brandSub:"مطبخ لبناني · حلويات عربية",navHome:"الرئيسية",navMenu:"الطعام والمشروبات",navAbout:"من نحن",navContact:"تواصل معنا",
+heroEyebrow:"مطبخ لبناني · حلويات تقليدية",heroTitle:"مازة ومشاوي على الفحم و<em>كنافة سخنة</em>، محضّرة على أصولها.",heroLead:"تعالوا لغداء طويل مع العائلة، أو اطلبوا صينية حلو للبيت. كل شي بينعمل بمطبخنا كل صبح.",ctaMenu:"شوف المنيو",ctaBook:"احجز طاولة",photoSlot:"صورتك الرئيسية هون",photoSlot2:"صورة صالة المطعم",
+t1e:"من المشاوي",t1h:"على الفحم كل يوم",t1p:"شيش طاووق وكفتة وأسياخ لحمة، مشوية على فحم حقيقي ومعها توم.",t2e:"للمشاركة",t2h:"سفرة مليانة مازة",t2p:"حمص ومتبل وتبولة وخبز سخن. اطلبوا كم صحن وتشاركوها.",t3e:"للتحلاية",t3h:"حلويات من صنعنا",t3p:"كنافة بالجبنة العكاوي، بقلاوة، معمول وقطايف بالقشطة.",
+swE:"حلويات عربية",swH:"من بسطة الحلو",swAll:"كل الحلويات",hE:"زورونا",hH:"مفتوحين كل يوم",hP:"اتصلوا فينا أو راسلونا على واتساب لتحجزوا طاولة أو تطلبوا حلو لمناسبة.",waBtn:"راسلنا على واتساب",d1:"الإثنين – الخميس",d2:"الجمعة – الأحد",d3:"الهاتف",demoHours:"أوقات تجريبية — أكّدها قبل النشر",
+mE:"الطعام والمشروبات",mH:"شو عم نطبخ",demoMenu:"منيو تجريبي — الأطباق والأسعار أمثلة",
+aE:"من نحن",aH:"الأكل الطيب بدّه وقت، والقعدة الحلوة كمان.",aP1:"إنجوي تايم مطعم عائلي بيقدّم الأكل اللي ربينا عليه: مازة للمشاركة، لحمة على الفحم، مناقيش من الفرن وحلويات عربية تقليدية مصنوعة باليد.",aP2:"منعمل الحمص والعجينة والقطر بمطبخنا، ومنحب تقعدوا لفنجان قهوة زيادة بدل ما تستعجلوا.",demoAbout:"قصة مؤقتة — استبدلها بقصتك",v1h:"صنع بيتي",v1p:"العجين والصلصات والمخللات والحلويات من مطبخنا.",v2h:"فحم حقيقي",v2p:"المشاوي على الفحم، مش على الغاز.",v3h:"للمشاركة",v3p:"صحون على قد نص الطاولة.",
+cE:"تواصل معنا",cH:"احجز طاولة أو اسألنا أي شي",cWa:"واتساب وهاتف",cWaBtn:"افتح واتساب",cCall:"اتصل",copy:"نسخ",copied:"تم النسخ",cMail:"البريد الإلكتروني",cMailBtn:"ابعت إيميل",cAddr:"العنوان",cAddrVal:"لبنان",demoAddr:"أضف عنوان الشارع ورابط الخريطة",
+fH:"احجز طاولة",fNote:"منحضّرلك رسالة واتساب فيها الحجز. ما بتنبعت إلا لما تكبس إرسال بواتساب، ومنرد عليك لنأكّد.",fName:"الاسم",fPhone:"رقم الهاتف",fDate:"التاريخ",fTime:"الوقت",fGuests:"عدد الأشخاص",fOcc:"المناسبة (اختياري)",fNotes:"ملاحظات (اختياري)",fSubmit:"حضّر رسالة الحجز",fReady:"رسالة الحجز جاهزة. افتح واتساب واكبس إرسال.",
+eName:"اكتب اسمك لنعرف مين جايي.",ePhone:"اكتب رقم هاتف لنأكّد الحجز.",eDate:"اختار تاريخ من اليوم وطالع.",eTime:"اختار الوقت.",
+trayH:"طلبك",close:"إغلاق",total:"المجموع",oType:"استلام أو توصيل",pickup:"استلام",delivery:"توصيل",oNotes:"العنوان أو ملاحظات",oSend:"ابعت الطلب على واتساب",oNote:"بيفتح واتساب والطلب مكتوب. ما بينبعت شي إلا لما تكبس إرسال.",trayBtn:n=>`عرض الطلب · ${n}`,add:"أضف",added:"أُضيف",
+swTitle:"اختار الستايل",swBtn:"الستايل",guests:n=>n+(n>2&&n<11?" أشخاص":" شخص"),
+msgOrder:"مرحبا إنجوي تايم، بدي اطلب:",msgName:"الاسم",msgType:"استلام/توصيل",msgNotes:"ملاحظات",msgTotal:"المجموع",msgRes:"مرحبا إنجوي تايم، بدي احجز طاولة.",msgDate:"التاريخ",msgTime:"الوقت",msgGuests:"عدد الأشخاص",msgPhone:"الهاتف",msgOcc:"المناسبة"}
+};
+
+// Demo menu. To use real photos add  img:"photos/file.jpg"  to any dish.
+const MENU=[
+ {id:"cold",en:"Cold mezze",ar:"مازة باردة",den:"To share at the start of the meal",dar:"للمشاركة ببداية القعدة",items:[
+  ["hummus","Hummus","حمص","Chickpeas, tahini, lemon, olive oil","حمص، طحينة، حامض، زيت زيتون",5],
+  ["moutabal","Moutabal","متبل","Smoked aubergine with tahini","باذنجان مشوي مع طحينة",5.5],
+  ["tabbouleh","Tabbouleh","تبولة","Parsley, tomato, bulgur, lemon","بقدونس، بندورة، برغل، حامض",6],
+  ["fattoush","Fattoush","فتوش","Garden salad, sumac, crisp bread","سلطة خضرا، سماق، خبز محمص",6],
+  ["labneh","Labneh with garlic","لبنة بالتوم","Strained yoghurt, mint, olive oil","لبنة، نعنع، زيت زيتون",4.5],
+  ["warak","Warak enab","ورق عنب","Vine leaves rolled with rice","ورق عنب ملفوف بالرز",6.5]]},
+ {id:"hot",en:"Hot mezze",ar:"مازة سخنة",den:"Straight from the fryer and the oven",dar:"من القلاية والفرن",items:[
+  ["kibbeh","Fried kibbeh","كبة مقلية","Bulgur shells filled with spiced meat","كبة محشية لحمة وصنوبر",7],
+  ["sambousek","Sambousek","سمبوسك","Pastries with cheese or meat","معجنات بالجبنة أو اللحمة",6],
+  ["batata","Batata harra","بطاطا حرة","Potatoes, coriander, garlic, chilli","بطاطا، كزبرة، توم، حر",5],
+  ["falafel","Falafel","فلافل","With tahini sauce and pickles","مع طرطور ومخلل",5]]},
+ {id:"grill",en:"Charcoal grills",ar:"مشاوي على الفحم",den:"Served with fries, toum and bread",dar:"مع بطاطا وتوم وخبز",items:[
+  ["taouk","Shish taouk","شيش طاووق","Marinated chicken skewers","أسياخ دجاج متبلة",12],
+  ["kafta","Kafta","كفتة","Minced lamb with parsley and onion","لحمة مفرومة مع بقدونس وبصل",13],
+  ["lahm","Lamb skewers","لحم مشوي","Cubes of lamb, charcoal grilled","قطع لحمة غنم على الفحم",16],
+  ["mixed","Mixed grill","مشاوي مشكلة","Taouk, kafta and lamb for two","طاووق وكفتة ولحمة لشخصين",28]]},
+ {id:"oven",en:"Manakish & mains",ar:"مناقيش وأطباق رئيسية",den:"From the oven and the stove",dar:"من الفرن والطباخ",items:[
+  ["zaatar","Zaatar manoushe","منقوشة زعتر","Thyme, sesame and olive oil","زعتر وسمسم وزيت زيتون",3],
+  ["jibneh","Cheese manoushe","منقوشة جبنة","Akkawi cheese","جبنة عكاوي",4],
+  ["shawarma","Chicken shawarma plate","صحن شاورما دجاج","With garlic sauce and pickles","مع توم ومخلل",11],
+  ["mloukhieh","Mloukhieh with chicken","ملوخية بالدجاج","Served with rice (Thursdays)","مع رز (يوم الخميس)",12]]},
+ {id:"sweets",en:"Arabic sweets",ar:"حلويات عربية",den:"Made in-house every morning",dar:"مصنوعة عنا كل صبح",items:[
+  ["knafeh","Knafeh nabulsieh","كنافة نابلسية","Warm akkawi cheese, semolina, syrup","جبنة عكاوي سخنة، سميد، قطر",6],
+  ["baklava","Baklava (250 g)","بقلاوة (٢٥٠ غ)","Filo with pistachio and walnut","رقائق مع فستق وجوز",8],
+  ["maamoul","Maamoul (6 pcs)","معمول (٦ قطع)","Semolina cookies with dates or walnut","معمول بالتمر أو الجوز",5],
+  ["atayef","Atayef with ashta","قطايف بالقشطة","Folded pancakes, cream, rose syrup","قطايف محشية قشطة وقطر",6],
+  ["halawet","Halawet el jibn","حلاوة الجبن","Sweet cheese rolls with ashta","لفائف جبنة محلاية بالقشطة",7],
+  ["mafroukeh","Mafroukeh","مفروكة","Semolina, ashta and pistachio","سميد وقشطة وفستق",6.5]]},
+ {id:"drinks",en:"Drinks",ar:"مشروبات",den:"Cold and hot",dar:"بارد وسخن",drinks:true,items:[
+  ["jallab","Jallab","جلاب","Grape molasses, rose water, pine nuts","دبس عنب، ماء ورد، صنوبر",4],
+  ["limonada","Lemonade with mint","ليموناضة بالنعنع","Fresh lemons and mint","حامض طازة ونعنع",3.5],
+  ["ayran","Ayran","عيران","Salted yoghurt drink","لبن مملح",2.5],
+  ["juice","Fresh orange juice","عصير برتقال طازة","Pressed to order","معصور عالطلب",4],
+  ["coffee","Arabic coffee","قهوة عربية","With cardamom","مع هال",2],
+  ["tea","Tea with mint","شاي بالنعنع","Black tea and fresh mint","شاي أسود ونعنع طازة",2],
+  ["soda","Soft drinks","مشروبات غازية","Cola, orange, lemon","كولا، برتقال، ليمون",2],
+  ["water","Water (small)","مياه (صغيرة)","Still","عادية",1]]}
+];
+const ITEMS={};MENU.forEach(c=>c.items.forEach(i=>ITEMS[i[0]]={id:i[0],en:i[1],ar:i[2],den:i[3],dar:i[4],price:i[5],img:i[6],cat:c.id}));
+
+let lang=store.get("et-lang")==="ar"?"ar":"en";
+let look=LOOKS.some(l=>l.id===store.get("et-look"))?store.get("et-look"):"layali";
+const order={};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const money=v=>"$"+(Math.round(v*100)/100).toFixed(v%1?2:0);
+const t=k=>T[lang][k];
+const nm=i=>lang==="ar"?i.ar:i.en, alt=i=>lang==="ar"?i.en:i.ar, ds=i=>lang==="ar"?i.dar:i.den;
+
+function dishCard(i){
+  const ph=i.img?`<img src="${i.img}" alt="${nm(i)}" loading="lazy">`:`<div class="pat"></div><span>${i.ar}</span>`;
+  return `<article class="dish"><div class="ph">${ph}</div><div class="body"><h3>${nm(i)}</h3><div class="alt" ${lang==="ar"?'dir="ltr" style="text-align:end"':''}>${alt(i)}</div><p>${ds(i)}</p><div class="foot"><span class="price">${money(i.price)}</span><button class="add${order[i.id]?' added':''}" type="button" data-add="${i.id}">${order[i.id]?t("added")+" · "+order[i.id]:t("add")}</button></div></div></article>`;
+}
+function renderMenu(){
+  $("#tabs").innerHTML=MENU.map((c,n)=>`<button type="button" data-cat="${c.id}" aria-pressed="${n===0}">${lang==="ar"?c.ar:c.en}</button>`).join("");
+  $("#menuBody").innerHTML=MENU.map(c=>{
+    const items=c.items.map(x=>ITEMS[x[0]]);
+    const body=c.drinks?`<div class="drinks">${items.map(i=>`<div class="drink"><div style="min-width:0"><b>${nm(i)}</b><small>${ds(i)}</small></div><span class="price">${money(i.price)}</span><button class="add${order[i.id]?' added':''}" type="button" data-add="${i.id}">${order[i.id]?"+"+order[i.id]:"+"}</button></div>`).join("")}</div>`:`<div class="grid">${items.map(dishCard).join("")}</div>`;
+    return `<div class="cat" id="cat-${c.id}"><h2 class="disp">${lang==="ar"?c.ar:c.en}</h2><p class="muted">${lang==="ar"?c.dar:c.den}</p>${body}</div>`;
+  }).join("");
+  $("#homeSweets").innerHTML=["knafeh","baklava","atayef","maamoul"].map(id=>dishCard(ITEMS[id])).join("");
+}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $$("[data-i18n]").forEach(el=>{const v=T[lang][el.dataset.i18n];if(typeof v==="string")el.textContent=v});
+  $$("[data-i18n-html]").forEach(el=>el.innerHTML=T[lang][el.dataset.i18nHtml]);
+  $("#langBtn").textContent=lang==="ar"?"English":"عربي";
+  $("#langBtn").setAttribute("aria-label",lang==="ar"?"Switch to English":"التبديل إلى العربية");
+  $("#f-guests").innerHTML=Array.from({length:12},(_,k)=>`<option value="${k+1}"${k===1?" selected":""}>${t("guests")(k+1)}</option>`).join("");
+  $("#o-type").innerHTML=`<option value="pickup">${t("pickup")}</option><option value="delivery">${t("delivery")}</option>`;
+  renderMenu();renderLooks();renderTray();
+}
+function renderLooks(){
+  $("#swPanel").innerHTML=`<h4 id="swTitle">${t("swTitle")}</h4>`+LOOKS.map(l=>`<button class="look" type="button" role="radio" aria-checked="${l.id===look}" data-look="${l.id}"><span class="sw" style="background:${l.bg};color:${l.fg}">ط</span><span><b>${lang==="ar"?l.ar:l.en}</b><small>${lang==="ar"?l.dar:l.den}</small></span></button>`).join("");
+}
+function applyLook(){document.documentElement.dataset.look=look;store.set("et-look",look);renderLooks()}
+
+// routing
+const VIEWS=["home","menu","about","contact"];
+function route(){
+  let v=(location.hash||"#home").slice(1);if(!VIEWS.includes(v))v="home";
+  $$(".view").forEach(el=>el.classList.toggle("on",el.dataset.view===v));
+  $$("nav.main a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v)||a.getAttribute("href")==="#"+v&&a.setAttribute("aria-current","page"));
+  $$("nav.main a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $("#nav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");
+  window.scrollTo(0,0);
+}
+
+// order tray
+function count(){return Object.values(order).reduce((a,b)=>a+b,0)}
+function sum(){return Object.entries(order).reduce((a,[id,q])=>a+ITEMS[id].price*q,0)}
+function orderMsg(){
+  const lines=Object.entries(order).map(([id,q])=>`• ${q} × ${nm(ITEMS[id])} — ${money(ITEMS[id].price*q)}`);
+  const parts=[t("msgOrder"),...lines,"",`${t("msgTotal")}: ${money(sum())}`];
+  const n=$("#o-name").value.trim(), ty=$("#o-type").value, no=$("#o-notes").value.trim();
+  if(n)parts.push(`${t("msgName")}: ${n}`);
+  parts.push(`${t("msgType")}: ${t(ty)}`);
+  if(no)parts.push(`${t("msgNotes")}: ${no}`);
+  return parts.join("\n");
+}
+function renderTray(){
+  const c=count();$("#trayBar").hidden=c===0;
+  $("#trayOpen").textContent=c?t("trayBtn")(c)+" · "+money(sum()):"";
+  $("#lines").innerHTML=Object.entries(order).map(([id,q])=>`<div class="line"><span>${nm(ITEMS[id])}</span><div class="qty"><button type="button" data-dec="${id}" aria-label="−">−</button><span>${q}</span><button type="button" data-add="${id}" aria-label="+">+</button></div><span class="price">${money(ITEMS[id].price*q)}</span></div>`).join("");
+  $("#totalVal").textContent=money(sum());
+  $("#orderLink").href=`https://wa.me/${PHONE}?text=${encodeURIComponent(orderMsg())}`;
+  if(!c&&!$("#tray").hidden)closeTray();
+}
+function refreshButtons(){
+  $$("[data-add].add").forEach(b=>{const id=b.dataset.add,q=order[id];b.classList.toggle("added",!!q);
+    b.textContent=b.closest(".drink")?(q?"+"+q:"+"):(q?t("added")+" · "+q:t("add"))});
+}
+let lastFocus=null;
+function openTray(){lastFocus=document.activeElement;$("#tray").hidden=false;$("#scrim").hidden=false;$("#trayClose").focus()}
+function closeTray(){$("#tray").hidden=true;$("#scrim").hidden=true;if(lastFocus)lastFocus.focus()}
+
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-add]");if(a){const id=a.dataset.add;order[id]=(order[id]||0)+1;renderTray();refreshButtons();return}
+  const d=e.target.closest("[data-dec]");if(d){const id=d.dataset.dec;order[id]--;if(order[id]<=0)delete order[id];renderTray();refreshButtons();return}
+  const cat=e.target.closest("[data-cat]");if(cat){$$("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b===cat));document.getElementById("cat-"+cat.dataset.cat).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
+  const j=e.target.closest("[data-jump]");if(j){e.preventDefault();location.hash="#menu";setTimeout(()=>{const el=document.getElementById("cat-"+j.dataset.jump);el&&el.scrollIntoView();$$("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cat===j.dataset.jump))},30);return}
+  const lk=e.target.closest("[data-look]");if(lk&&lk.classList.contains("look")){look=lk.dataset.look;applyLook();lk&&$(`.look[data-look="${look}"]`).focus();return}
+  const cp=e.target.closest("[data-copy]");if(cp){const txt=cp.dataset.copy;const done=()=>{cp.textContent=t("copied");setTimeout(()=>cp.textContent=t("copy"),1500)};
+    try{navigator.clipboard.writeText(txt).then(done,()=>{selectText(cp)})}catch(err){selectText(cp)}return}
+  if(!e.target.closest(".switcher")&&!$("#swPanel").hidden){$("#swPanel").hidden=true;$("#swBtn").setAttribute("aria-expanded","false")}
+});
+function selectText(btn){const v=btn.closest(".cbox").querySelector(".val");const r=document.createRange();r.selectNodeContents(v);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";store.set("et-lang",lang);applyLang()};
+$("#menuBtn").onclick=()=>{const o=$("#nav").classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",o)};
+$("#swBtn").onclick=e=>{e.stopPropagation();const p=$("#swPanel");p.hidden=!p.hidden;$("#swBtn").setAttribute("aria-expanded",!p.hidden);if(!p.hidden)$(".look[aria-checked=true]").focus()};
+$("#trayOpen").onclick=openTray;$("#trayClose").onclick=closeTray;$("#scrim").onclick=closeTray;
+["#o-name","#o-type","#o-notes"].forEach(s=>$(s).addEventListener("input",renderTray));
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(!$("#tray").hidden)closeTray();if(!$("#swPanel").hidden){$("#swPanel").hidden=true;$("#swBtn").setAttribute("aria-expanded","false");$("#swBtn").focus()}}
+  if(e.key==="Tab"&&!$("#tray").hidden){const f=[...$("#tray").querySelectorAll("button,a,input,select")];const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+});
+
+// reservation form
+const today=new Date();const iso=new Date(today.getTime()-today.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$("#f-date").min=iso;$("#f-date").value=iso;
+const rules={name:v=>v.trim().length>1||"eName",phone:v=>v.replace(/\D/g,"").length>=7||"ePhone",date:v=>(v&&v>=iso)||"eDate",time:v=>!!v||"eTime"};
+function check(field){const inp=$("#f-"+field),r=rules[field](inp.value),box=inp.closest(".field");const bad=r!==true;box.classList.toggle("bad",bad);box.querySelector(".err").textContent=bad?t(r):"";inp.setAttribute("aria-invalid",bad);return!bad}
+Object.keys(rules).forEach(f=>{const i=$("#f-"+f);i.addEventListener("blur",()=>i.value&&check(f));i.addEventListener("input",()=>{if(i.closest(".field").classList.contains("bad"))check(f)})});
+$("#resForm").addEventListener("submit",e=>{
+  e.preventDefault();const ok=Object.keys(rules).map(check).every(Boolean);
+  if(!ok){const b=$(".field.bad input");b&&b.focus();$("#resResult").hidden=true;return}
+  const g=$("#f-guests").value,occ=$("#f-occ").value.trim(),notes=$("#f-notes").value.trim();
+  const msg=[t("msgRes"),`${t("msgName")}: ${$("#f-name").value.trim()}`,`${t("msgPhone")}: ${$("#f-phone").value.trim()}`,`${t("msgDate")}: ${$("#f-date").value}`,`${t("msgTime")}: ${$("#f-time").value}`,`${t("msgGuests")}: ${g}`].concat(occ?[`${t("msgOcc")}: ${occ}`]:[]).concat(notes?[`${t("msgNotes")}: ${notes}`]:[]).join("\n");
+  $("#resLink").href=`https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;$("#resResult").hidden=false;$("#resLink").focus();
+});
+
+window.addEventListener("hashchange",route);
+applyLook();applyLang();route();
+})();
+</script>
+</body>
+</html>
