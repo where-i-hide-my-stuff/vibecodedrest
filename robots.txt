@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace YOUR-DOMAIN with the real domain once the site is live.
+Sitemap: https://where-i-hide-my-stuff.github.io/vibecodedrest/sitemap.xml
