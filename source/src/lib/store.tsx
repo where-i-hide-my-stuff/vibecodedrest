@@ -4,6 +4,11 @@ import { DISHES } from "../data/menu";
 import { storage } from "./util";
 
 export const LOOKS = [
+  { id: "kohli", name: { en: "Kohli & Beige", ar: "كحلي وبيج" }, desc: { en: "Beige, navy and orange — the house style", ar: "بيج وكحلي وبرتقالي — ستايل المطعم" }, bg: "#1b2a47", fg: "#e8793a" },
+  { id: "zaatar", name: { en: "Zaatar", ar: "زعتر" }, desc: { en: "Sage, olive green and sumac red", ar: "أخضر فاتح، زيتي وأحمر سمّاق" }, bg: "#3b4a26", fg: "#c0392b" },
+  { id: "rosewater", name: { en: "Rosewater", ar: "ماء الورد" }, desc: { en: "Blush pink, plum and pistachio", ar: "وردي، بنفسجي غامق وفستقي" }, bg: "#4a2340", fg: "#8db04a" },
+  { id: "saffron", name: { en: "Saffron", ar: "زعفران" }, desc: { en: "Warm cream, charcoal and saffron", ar: "كريمي دافي، فحمي وزعفراني" }, bg: "#222120", fg: "#e3a21a" },
+  { id: "tile", name: { en: "Damascus Tile", ar: "بلاط شامي" }, desc: { en: "Pale aqua, deep teal and coral", ar: "تركوازي فاتح، أزرق بترولي ومرجاني" }, bg: "#0f4c5c", fg: "#ef6f51" },
   { id: "layali", name: { en: "Layali", ar: "ليالي" }, desc: { en: "Night blue and brass, calm and classic", ar: "أزرق ليلي ونحاسي، هادئ وكلاسيكي" }, bg: "#12161f", fg: "#d4a24c" },
   { id: "pistachio", name: { en: "Pistachio & Rose", ar: "فستق وورد" }, desc: { en: "Bright and friendly, for families", ar: "مشرق وودود، للعائلات" }, bg: "#f2f5ea", fg: "#3d7a37" },
   { id: "sumac", name: { en: "Sumac", ar: "سمّاق" }, desc: { en: "Clean and modern, white and red", ar: "عصري وبسيط، أبيض وأحمر" }, bg: "#ffffff", fg: "#a3242f" },
@@ -41,8 +46,8 @@ const Ctx = createContext<AppState | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => (storage.get<string>("et-lang", "en") === "ar" ? "ar" : "en"));
   const [look, setLook] = useState<LookId>(() => {
-    const saved = storage.get<string>("et-look", "layali");
-    return (LOOKS.some((l) => l.id === saved) ? saved : "layali") as LookId;
+    const saved = storage.get<string>("et-look2", "kohli");
+    return (LOOKS.some((l) => l.id === saved) ? saved : "kohli") as LookId;
   });
   const [order, setOrder] = useState<Record<string, number>>(() => {
     const saved = storage.get<Record<string, number>>("et-order", {});
@@ -64,7 +69,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.look = look;
     const meta = document.querySelector('meta[name="theme-color"]');
     meta?.setAttribute("content", LOOKS.find((l) => l.id === look)!.bg);
-    storage.set("et-look", look);
+    storage.set("et-look2", look);
   }, [look]);
 
   useEffect(() => storage.set("et-order", order), [order]);
